@@ -1,10 +1,10 @@
 module github.com/lima-vm/go-qcow2reader/cmd/go-qcow2reader-example
 
-go 1.24
+go 1.25
 
 require (
 	github.com/cheggaaa/pb/v3 v3.1.5
-	github.com/klauspost/compress v1.18.7
+	github.com/klauspost/compress v1.20.2
 	github.com/lima-vm/go-qcow2reader v0.0.0-00010101000000-000000000000
 )
 

@@ -71,6 +71,12 @@ func cmdConvert(args []string) error {
 	}
 	defer img.Close()
 
+	// Check the source before creating the target, so that an unreadable image
+	// does not truncate an existing file.
+	if err := img.Readable(); err != nil {
+		return err
+	}
+
 	// Validate the options before creating the target, so that an invalid option
 	// does not truncate an existing file.
 	if err := options.Validate(); err != nil {

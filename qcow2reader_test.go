@@ -2,6 +2,7 @@
 package qcow2reader_test
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"math/rand"
@@ -13,6 +14,7 @@ import (
 	"github.com/lima-vm/go-qcow2reader"
 	"github.com/lima-vm/go-qcow2reader/convert"
 	"github.com/lima-vm/go-qcow2reader/image"
+	"github.com/lima-vm/go-qcow2reader/image/qcow2"
 	"github.com/lima-vm/go-qcow2reader/test/qemuimg"
 	"github.com/lima-vm/go-qcow2reader/test/qemuio"
 )
@@ -531,6 +533,36 @@ func TestExtentsBackingFileShortUnaligned(t *testing.T) {
 	}
 	if !slices.Equal(expected, actual) {
 		t.Fatalf("expected %v, got %v", expected, actual)
+	}
+}
+
+func TestOpenBrokenBackingFile(t *testing.T) {
+	tmpDir := t.TempDir()
+	backing := filepath.Join(tmpDir, "backing")
+	if err := qemuimg.Create(backing, qemuimg.FormatQcow2, clusterSize, "", ""); err != nil {
+		t.Fatal(err)
+	}
+	top := filepath.Join(tmpDir, "top")
+	if err := qemuimg.Create(top, qemuimg.FormatQcow2, clusterSize, backing, qemuimg.FormatQcow2); err != nil {
+		t.Fatal(err)
+	}
+	// Overwrite the backing file with zeros, so that it does not open as qcow2.
+	if err := os.WriteFile(backing, make([]byte, clusterSize), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	f, err := os.Open(top)
+	if err != nil {
+		t.Fatal(err)
+	}
+	img, err := qcow2reader.Open(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := img.Readable(); !errors.Is(err, qcow2.ErrUnsupportedBackingFile) {
+		t.Errorf("expected %v, got %v", qcow2.ErrUnsupportedBackingFile, err)
+	}
+	if err := img.Close(); err != nil {
+		t.Error(err)
 	}
 }
 

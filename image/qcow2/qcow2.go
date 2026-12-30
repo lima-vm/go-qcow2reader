@@ -642,12 +642,13 @@ func Open(ra io.ReaderAt, openWithType image.OpenWithType) (*Qcow2, error) {
 				img.errUnreadable = fmt.Errorf("%w (file %q): %v", ErrUnsupportedBackingFile, img.BackingFileFullPath, err)
 				return img, nil
 			}
-			img.backingImage, err = openWithType(backingFile, img.BackingFileFormat)
+			backingImage, err := openWithType(backingFile, img.BackingFileFormat)
 			if err != nil {
 				img.errUnreadable = fmt.Errorf("%w (file %q, format %q): %v", ErrUnsupportedBackingFile, img.BackingFileFullPath, img.BackingFileFormat, err)
-				_ = img.backingImage.Close()
+				_ = backingFile.Close()
 				return img, nil
 			}
+			img.backingImage = backingImage
 		}
 	}
 	return img, nil

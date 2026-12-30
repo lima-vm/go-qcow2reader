@@ -82,8 +82,8 @@ const (
 	// The number of sectors described by one sector bitmap block (section 2.4).
 	sectorsPerBitmapBlock = int64(1) << 23
 
-	// Metadata table entry flags (section 2.6.1.2). IsUser (1 << 0) is not
-	// used.
+	// Metadata table entry flags (section 2.6.1.2).
+	metadataIsUser        = 1 << 0
 	metadataIsVirtualDisk = 1 << 1
 	metadataIsRequired    = 1 << 2
 
